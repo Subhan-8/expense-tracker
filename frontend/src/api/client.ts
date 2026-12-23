@@ -2,6 +2,9 @@ import type {
   ApiErrorEnvelope,
   BudgetResponse,
   MonthlySummary,
+  ScenarioCompareRequest,
+  ScenarioCompareResponse,
+  ScenarioExplainResponse,
   Transaction,
   TransactionCreateInput,
   TransactionUpdateInput,
@@ -106,5 +109,23 @@ export function upsertMonthlyBudget(
   return request<BudgetResponse>(`/budgets/${encodeURIComponent(month)}`, {
     method: "PUT",
     body: JSON.stringify({ expense_limit: expenseLimit }),
+  });
+}
+
+export function compareScenarios(
+  payload: ScenarioCompareRequest
+): Promise<ScenarioCompareResponse> {
+  return request<ScenarioCompareResponse>("/scenarios/compare", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function explainScenarios(
+  payload: ScenarioCompareRequest
+): Promise<ScenarioExplainResponse> {
+  return request<ScenarioExplainResponse>("/scenarios/explain", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }

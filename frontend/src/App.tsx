@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { BudgetComparePage } from "./pages/BudgetComparePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
 
-type ActiveTab = "dashboard" | "transactions";
+type ActiveTab = "dashboard" | "transactions" | "compare";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
@@ -33,10 +34,25 @@ export function App() {
           >
             Transactions
           </button>
+          <button
+            type="button"
+            className={`nav-tab ${
+              activeTab === "compare" ? "nav-tab-active" : ""
+            }`}
+            onClick={() => setActiveTab("compare")}
+          >
+            Budget &amp; Compare
+          </button>
         </nav>
       </header>
       <main className="main-content">
-        {activeTab === "dashboard" ? <DashboardPage /> : <TransactionsPage />}
+        {activeTab === "dashboard" ? (
+          <DashboardPage />
+        ) : activeTab === "transactions" ? (
+          <TransactionsPage />
+        ) : (
+          <BudgetComparePage />
+        )}
       </main>
     </div>
   );
