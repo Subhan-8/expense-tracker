@@ -16,7 +16,7 @@ class Transaction(Base):
         CheckConstraint("amount > 0", name="ck_transactions_amount_positive"),
     )
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     type: Mapped[str] = mapped_column(String(10), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     category: Mapped[str] = mapped_column(String(100), nullable=False, index=True)

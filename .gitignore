@@ -16,6 +16,7 @@ env/
 node_modules/
 frontend/dist/
 frontend/.vite/
+*.tsbuildinfo
 *.local
 
 # Database dumps & local artifacts
