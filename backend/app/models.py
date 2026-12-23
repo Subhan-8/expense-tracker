@@ -22,3 +22,16 @@ class Transaction(Base):
     category: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     description: Mapped[str] = mapped_column(String(500), nullable=False)
     transaction_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+
+
+class MonthlyBudget(Base):
+    """Monthly overall expense limit stored in PKR."""
+
+    __tablename__ = "monthly_budgets"
+    __table_args__ = (
+        CheckConstraint("expense_limit >= 0", name="ck_monthly_budgets_limit_non_negative"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    month: Mapped[str] = mapped_column(String(7), nullable=False, unique=True)
+    expense_limit: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
