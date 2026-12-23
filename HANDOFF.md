@@ -1,9 +1,14 @@
 # HANDOFF.md
 
 ## Current Status
-- **Current Branch:** `develop` (branched from `main`)
-- **Completed:** Minimal repository bootstrap (`.gitignore`, `.env.example`, `docker-compose.yml`, `README.md`, `.github/workflows/ci.yml`, `HANDOFF.md`)
-- **In Progress:** Ready to start `feat/transactions` after branch verification.
+- **Current Branch:** `feat/transactions` (branched from `develop`)
+- **Completed:**
+  - Minimal repository bootstrap (`main` and `develop` pushed to `origin`).
+  - **Feature 1 (`feat/transactions`)**:
+    - Backend foundation: FastAPI app, Pydantic settings, standardized JSON error handling (`app/errors.py`), SQLAlchemy 2 `Transaction` model (`NUMERIC(12, 2)` / `Decimal`), Alembic initial migration (`0001_create_transactions`), `/transactions` CRUD + `month`/`category` filters, idempotent `python -m app.seed`.
+    - Frontend foundation: Vite + React + TypeScript, typed API client, PKR formatting, `TransactionForm`, `TransactionsPage` with filters and loading/empty/error states.
+    - Tests: 6 Pytest tests + 3 Vitest/RTL tests.
+- **In Progress:** PR review for `feat/transactions` -> `develop`.
 
 ## Agreed Architecture & Adjustments
 1. **Database & Migrations:** PostgreSQL 16 + SQLAlchemy 2 + Alembic migrations (`NUMERIC(12, 2)` / `Decimal` for all money values).
@@ -16,7 +21,9 @@
 8. **Assignment Fidelity:** Strict adherence to Page 3 formulas, risk rules (`High` -> `Medium` -> `Low`), validations (`S <= E`, `H in 1..12`, `amount > 0`), and Page 4 demo values (PKR).
 
 ## Next Steps
-1. Create `feat/transactions` from `develop`.
-2. Scaffold backend core (FastAPI app, config, standardized error handlers, SQLAlchemy, Alembic initial migration) + `/transactions` CRUD & filters + idempotent seed script + Pytest suite.
-3. Scaffold frontend core (Vite + React + TypeScript + Vitest) + Transactions page & component tests.
-4. Commit with Conventional Commits, push, open PR to `develop`, test, and merge.
+1. Merge `feat/transactions` PR into `develop` and update local `develop`.
+2. Create `feat/dashboard-budget` from `develop`:
+   - Add `MonthlyBudget` model + Alembic migration `0002`.
+   - Implement `PUT /budgets/{month}` and `GET /summary?month=YYYY-MM`.
+   - Implement Dashboard & Budget UI with Recharts category chart.
+   - Add Pytest & Vitest tests for summary, budget breach, and Dashboard.
