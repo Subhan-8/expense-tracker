@@ -11,6 +11,11 @@ MoneyAmount = Annotated[
     Field(gt=0, max_digits=12, decimal_places=2, description="Amount in PKR (> 0)"),
 ]
 
+NonNegativeMoney = Annotated[
+    Decimal,
+    Field(ge=0, max_digits=12, decimal_places=2, description="Amount in PKR (>= 0)"),
+]
+
 
 def _quantize_money(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -82,3 +87,52 @@ class TransactionResponse(TransactionBase):
 
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+class BudgetUpsert(BaseModel):
+    """Payload to create or update a monthly expense limit."""
+
+    expense_limit: NonNegativeMoney
+
+    @field_validator("expense_limit")
+    @classmethod
+    def validate_expense_limit(cls, value: Decimal) -> Decimal:
+        return _quantize_money(value)
+
+
+class BudgetResponse(BaseModel):
+    """Serialized monthly budget returned by the API."""
+
+    id: int
+    month: str
+    expense_limit: Decimal
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CategoryBreakdown(BaseModel):
+    """Expense total for a single category."""
+
+    category: str
+    total: Decimal
+
+
+class BudgetStatus(BaseModel):
+    """Budget utilization status for a selected month."""
+
+    is_configured: bool
+    expense_limit: Decimal | None
+    amount_spent: Decimal
+    remaining_budget: Decimal | None
+    is_exceeded: bool
+    usage_percent: Decimal | None
+
+
+class MonthlySummaryResponse(BaseModel):
+    """Monthly financial summary, category breakdown, and budget status."""
+
+    month: str
+    monthly_income: Decimal
+    monthly_expenses: Decimal
+    net_balance: Decimal
+    spending_by_category: list[CategoryBreakdown]
+    budget_status: BudgetStatus

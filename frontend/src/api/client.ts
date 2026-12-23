@@ -1,5 +1,7 @@
 import type {
   ApiErrorEnvelope,
+  BudgetResponse,
+  MonthlySummary,
   Transaction,
   TransactionCreateInput,
   TransactionUpdateInput,
@@ -89,5 +91,20 @@ export function updateTransaction(
 export function deleteTransaction(id: number): Promise<void> {
   return request<void>(`/transactions/${id}`, {
     method: "DELETE",
+  });
+}
+
+export function getMonthlySummary(month: string): Promise<MonthlySummary> {
+  const query = new URLSearchParams({ month });
+  return request<MonthlySummary>(`/summary?${query.toString()}`);
+}
+
+export function upsertMonthlyBudget(
+  month: string,
+  expenseLimit: string
+): Promise<BudgetResponse> {
+  return request<BudgetResponse>(`/budgets/${encodeURIComponent(month)}`, {
+    method: "PUT",
+    body: JSON.stringify({ expense_limit: expenseLimit }),
   });
 }

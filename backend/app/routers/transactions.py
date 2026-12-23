@@ -1,27 +1,18 @@
-import re
-
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.repositories import transactions as repo
 from app.schemas import TransactionCreate, TransactionResponse, TransactionUpdate
+from app.validators import validate_month
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
-
-MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 def _validate_month_filter(month: str | None) -> str | None:
     if month is None:
         return None
-    cleaned = month.strip()
-    if not MONTH_PATTERN.match(cleaned):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid month format. Expected YYYY-MM.",
-        )
-    return cleaned
+    return validate_month(month)
 
 
 def _validate_category_filter(category: str | None) -> str | None:

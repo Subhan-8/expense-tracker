@@ -1,17 +1,15 @@
 # HANDOFF.md
 
 ## Current Status
-- **Current Branch:** `chore/feature-1-cleanup` (branched from `develop`)
-- **Completed:**
-  - Minimal repository bootstrap (`main` and `develop` pushed to `origin`).
-  - **Feature 1 (`feat/transactions`)** merged into `develop`:
-    - Backend foundation: FastAPI app, Pydantic settings, standardized JSON error handling (`app/errors.py`), SQLAlchemy 2 `Transaction` model (`NUMERIC(12, 2)` / `Decimal`), Alembic initial migration (`0001_create_transactions`), `/transactions` CRUD + `month`/`category` filters, idempotent `python -m app.seed`.
-    - Frontend foundation: Vite + React + TypeScript, typed API client, PKR formatting, `TransactionForm`, `TransactionsPage` with filters and loading/empty/error states.
-    - Tests: 6 Pytest tests + 3 Vitest/RTL tests.
-  - **Feature 1 Cleanup (`chore/feature-1-cleanup`):**
-    - Removed `frontend/tsconfig.tsbuildinfo` from Git tracking and added `*.tsbuildinfo` to `.gitignore`.
-    - Removed redundant `index=True` on `Transaction.id` in `app/models.py` and added Alembic migration `0002_drop_redundant_id_idx` to drop `ix_transactions_id` (leaving `0001_create_transactions` untouched).
-- **In Progress:** PR review for `chore/feature-1-cleanup` -> `develop`.
+- **Current Branch:** `feat/dashboard-budget` (PR #2 targeting `develop`, awaiting review)
+- **Completed & Merged into `develop`:**
+  - Minimal repository bootstrap (`main` and `develop` initialized and pushed to `origin`).
+  - **Feature 1 (`feat/transactions`):** FastAPI foundation, standardized JSON error handling (`app/errors.py`), SQLAlchemy 2 `Transaction` model (`NUMERIC(12, 2)` / `Decimal`), Alembic migration `0001_create_transactions`, `/transactions` CRUD + `month`/`category` filters, idempotent `python -m app.seed`, React `TransactionsPage`, and Pytest + Vitest tests.
+  - **Cleanup (`chore/feature-1-cleanup`):** Untracked `frontend/tsconfig.tsbuildinfo`, added `*.tsbuildinfo` to `.gitignore`, removed redundant `index=True` on `Transaction.id`, and added Alembic migration `0002_drop_redundant_id_idx`.
+- **Implemented & Awaiting PR #2 Review (`feat/dashboard-budget`):**
+  - Backend: `MonthlyBudget` model, Alembic migration `0003_create_monthly_budgets`, shared `validate_month`, `PUT /budgets/{month}`, `GET /summary?month=YYYY-MM` with `Decimal` aggregation, expense-only category breakdown, and budget status.
+  - Frontend: `DashboardPage` with month selector, KPI cards (Income, Expenses, Net Balance), editable monthly budget form + status badge, and Recharts `CategoryChart`.
+  - CI & Tests: Updated GitHub Actions CI (PostgreSQL 16 migrations + Pytest, frontend Vitest + `tsc --noEmit` + production build); 10 Pytest tests + 7 Vitest/RTL tests.
 
 ## Agreed Architecture & Adjustments
 1. **Database & Migrations:** PostgreSQL 16 + SQLAlchemy 2 + Alembic migrations (`NUMERIC(12, 2)` / `Decimal` for all money values).
@@ -24,9 +22,9 @@
 8. **Assignment Fidelity:** Strict adherence to Page 3 formulas, risk rules (`High` -> `Medium` -> `Low`), validations (`S <= E`, `H in 1..12`, `amount > 0`), and Page 4 demo values (PKR).
 
 ## Next Steps
-1. Merge `chore/feature-1-cleanup` PR into `develop` and update local `develop`.
-2. Create `feat/dashboard-budget` from `develop`:
-   - Add `MonthlyBudget` model + Alembic migration `0003`.
-   - Implement `PUT /budgets/{month}` and `GET /summary?month=YYYY-MM`.
-   - Implement Dashboard & Budget UI with Recharts category chart.
-   - Add Pytest & Vitest tests for summary, budget breach, and Dashboard.
+1. Review and merge PR #2 (`feat/dashboard-budget` -> `develop`), then pull latest `origin/develop`.
+2. Create `feat/scenario-ai` from `develop` to implement Feature 3:
+   - Deterministic scenario & risk engine (`calculator.py`) using `Decimal` and Page 3/4 formulas & risk rules (`High` -> `Medium` -> `Low`).
+   - Async Google Gemini explainer (`ai_explainer.py`) with timeout, Pydantic V2 structured output validation, and graceful fallback when `GEMINI_API_KEY` is missing or the API fails.
+   - `POST /scenarios/compare` and `POST /scenarios/explain` endpoints.
+   - Budget & Compare UI (2–3 package forms, comparison table, risk badges, and Analyze button) + Pytest/Vitest tests (mocked LLM in CI).
