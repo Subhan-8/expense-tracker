@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feat/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: expense_manager_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/expense_manager_test
+      GEMINI_API_KEY: ""
+      CORS_ORIGINS: http://localhost:5173
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run backend checks if backend exists
+        run: |
+          if [ -f "backend/requirements.txt" ]; then
+            python -m pip install --upgrade pip
+            pip install -r backend/requirements.txt
+            if [ -f "backend/alembic.ini" ]; then
+              cd backend && alembic upgrade head && cd ..
+            fi
+            if [ -d "backend/tests" ]; then
+              cd backend && pytest -v
+            fi
+          else
+            echo "Backend not scaffolded yet; skipping backend tests."
+          fi
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend checks if frontend exists
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            cd frontend
+            npm ci
+            npm run test -- --run
+            npm run build
+          else
+            echo "Frontend not scaffolded yet; skipping frontend tests."
+          fi
