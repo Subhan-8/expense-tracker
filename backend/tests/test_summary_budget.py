@@ -71,6 +71,13 @@ def test_budget_create_update_and_breach_detection(
 def test_budget_zero_limit_allowed_and_negative_rejected(
     client: TestClient, db_session: Session
 ) -> None:
+    # Zero budget with zero expenses avoids division by zero
+    zero_empty_res = client.put("/budgets/2026-10", json={"expense_limit": "0"})
+    assert zero_empty_res.status_code == 200
+    empty_summary = client.get("/summary?month=2026-10").json()
+    assert empty_summary["budget_status"]["is_exceeded"] is False
+    assert Decimal(str(empty_summary["budget_status"]["usage_percent"])) == Decimal("0.00")
+
     seed_transactions(db_session)
 
     zero_res = client.put("/budgets/2026-12", json={"expense_limit": "0"})
