@@ -2,9 +2,10 @@ from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 TransactionType = Literal["income", "expense"]
+RiskLevel = Literal["LOW", "MEDIUM", "HIGH"]
 
 MoneyAmount = Annotated[
     Decimal,
@@ -136,3 +137,128 @@ class MonthlySummaryResponse(BaseModel):
     net_balance: Decimal
     spending_by_category: list[CategoryBreakdown]
     budget_status: BudgetStatus
+
+
+class PackageInput(BaseModel):
+    """User-entered alternative package for scenario comparison."""
+
+    name: str = Field(min_length=1, max_length=100)
+    one_time_cost: NonNegativeMoney
+    monthly_cost: NonNegativeMoney
+    expected_monthly_savings: NonNegativeMoney
+    benefits: str = Field(default="", max_length=500)
+    assumptions: str = Field(default="", max_length=500)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        return _strip_non_empty(value, "name")
+
+    @field_validator("one_time_cost", "monthly_cost", "expected_monthly_savings")
+    @classmethod
+    def quantize_package_money(cls, value: Decimal) -> Decimal:
+        return _quantize_money(value)
+
+    @field_validator("benefits", "assumptions")
+    @classmethod
+    def strip_optional_text(cls, value: str) -> str:
+        return value.strip()
+
+
+class ScenarioCompareRequest(BaseModel):
+    """Baseline monthly inputs and 2-3 package alternatives."""
+
+    monthly_income: NonNegativeMoney
+    monthly_expenses: NonNegativeMoney
+    monthly_budget: NonNegativeMoney | None = None
+    horizon_months: int = Field(ge=1, le=12)
+    packages: list[PackageInput] = Field(min_length=2, max_length=3)
+
+    @field_validator("monthly_income", "monthly_expenses")
+    @classmethod
+    def quantize_baseline(cls, value: Decimal) -> Decimal:
+        return _quantize_money(value)
+
+    @field_validator("monthly_budget")
+    @classmethod
+    def quantize_budget(cls, value: Decimal | None) -> Decimal | None:
+        return _quantize_money(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def validate_packages(self) -> "ScenarioCompareRequest":
+        seen_names: set[str] = set()
+        for pkg in self.packages:
+            key = pkg.name.lower()
+            if key in seen_names:
+                raise ValueError(f"Duplicate package name: '{pkg.name}'.")
+            seen_names.add(key)
+
+            if pkg.expected_monthly_savings > self.monthly_expenses:
+                raise ValueError(
+                    f"Expected monthly savings for '{pkg.name}' cannot exceed "
+                    "existing monthly expenses."
+                )
+        return self
+
+
+class PackageComparisonResult(BaseModel):
+    """Deterministic calculation output for a single package."""
+
+    name: str
+    one_time_cost: Decimal
+    monthly_cost: Decimal
+    expected_monthly_savings: Decimal
+    benefits: str
+    assumptions: str
+    baseline_balance: Decimal
+    total_package_cost: Decimal
+    estimated_expense_reduction: Decimal
+    net_cost_vs_baseline: Decimal
+    projected_recurring_balance: Decimal
+    projected_first_month_balance: Decimal
+    stress_first_month_balance: Decimal
+    stress_recurring_balance: Decimal
+    recurring_spending: Decimal
+    first_month_spending: Decimal
+    first_month_over_budget: bool
+    recurring_over_budget: bool
+    budget_warning: str | None
+    risk_level: RiskLevel
+
+
+class ScenarioCompareResponse(BaseModel):
+    """Deterministic comparison results for all submitted packages."""
+
+    monthly_income: Decimal
+    monthly_expenses: Decimal
+    monthly_budget: Decimal | None
+    horizon_months: int
+    baseline_balance: Decimal
+    results: list[PackageComparisonResult]
+
+
+class AIPackageAnalysis(BaseModel):
+    """Structured AI trade-off analysis for a single package."""
+
+    name: str
+    advantages: list[str]
+    downsides: list[str]
+    risk_explanation: str
+
+
+class AIExplanationContent(BaseModel):
+    """Structured JSON output returned by Google Gemini."""
+
+    overview: str
+    packages: list[AIPackageAnalysis]
+    uncertainty: str
+    questions_to_verify: list[str]
+
+
+class ScenarioExplainResponse(BaseModel):
+    """Combined deterministic comparison and optional AI explanation."""
+
+    comparison: ScenarioCompareResponse
+    ai_available: bool
+    ai_error: str | None = None
+    ai_explanation: AIExplanationContent | None = None
