@@ -1,3 +1,6 @@
+# Separate project name so production never shares containers or the database volume with docker-compose.yml.
+name: expense-tracker-prod
+
 services:
   postgres:
     image: postgres:16-alpine

@@ -6,7 +6,7 @@ Personal finance web application (single demo profile, **PKR**) with monthly bud
 
 ## Tech Stack
 
-- **Frontend:** React 18 + TypeScript (Vite), Tailwind CSS (Watermelon-inspired fintech UI), Recharts, Lucide Icons, Vitest + React Testing Library
+- **Frontend:** React 18 + TypeScript (Vite), Tailwind CSS v4, Watermelon UI components (shadcn registry), Recharts, Lucide Icons, Vitest + React Testing Library
 - **Backend:** Python 3.11 + FastAPI + Pydantic V2 + SQLAlchemy 2 + Alembic
 - **Database:** PostgreSQL 16
 - **AI:** Google Gemini (`google-genai`, async with 15s timeout & graceful fallback)
@@ -29,7 +29,7 @@ Copy-Item .env.example .env
 | `DATABASE_URL` | SQLAlchemy connection URL (local dev; overridden inside `docker-compose.prod.yml` to `postgres:5432`) | `postgresql+psycopg://postgres:postgres@localhost:5433/expense_manager` |
 | `CORS_ORIGINS` | Comma-separated allowed frontend origins | `http://localhost,http://localhost:5173` |
 | `GEMINI_API_KEY` | Google Gemini API key (leave empty to test graceful fallback) | `""` |
-| `GEMINI_MODEL` | Gemini model ID | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Gemini model ID | `gemini-3.5-flash-lite` |
 | `VITE_API_BASE_URL` | Frontend API base URL for local dev (production Docker build uses `/api`) | `http://localhost:8000` |
 
 ## Production Docker Setup (Recommended)
@@ -106,4 +106,4 @@ npm run build
 - `feat/transactions`: Transaction CRUD, filtering, Alembic setup, and repeatable seed
 - `feat/dashboard-budget`: Monthly summary, budget limits, and Dashboard UI
 - `feat/scenario-ai`: Deterministic scenario & risk engine, comparison UI, and Gemini explanation
-- `feat/watermelon-ui-docker`: Watermelon-inspired UI redesign and production Docker Compose setup
+- `feat/watermelon-ui-docker`: Watermelon UI redesign and production Docker Compose setup

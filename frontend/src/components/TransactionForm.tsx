@@ -1,6 +1,8 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 import { FormEvent, useEffect, useState } from "react";
-import { Button } from "./ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/app-card";
 import type {
   Transaction,
   TransactionCreateInput,
@@ -103,7 +105,7 @@ export function TransactionForm({
           {editingTransaction && (
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={onCancelEdit}
               disabled={submitting}
@@ -115,12 +117,11 @@ export function TransactionForm({
 
         <CardContent className="space-y-4">
           {validationError && (
-            <div
-              className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-              role="alert"
-            >
-              {validationError}
-            </div>
+            <Alert variant="destructive" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+              <AlertDescription>
+                {validationError}
+              </AlertDescription>
+            </Alert>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -139,7 +140,7 @@ export function TransactionForm({
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
               <span>Amount (PKR)</span>
-              <input
+              <Input
                 aria-label="Amount (PKR)"
                 type="number"
                 step="0.01"
@@ -153,7 +154,7 @@ export function TransactionForm({
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
               <span>Category</span>
-              <input
+              <Input
                 aria-label="Category"
                 list="transaction-categories"
                 value={category}
@@ -169,7 +170,7 @@ export function TransactionForm({
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
               <span>Date</span>
-              <input
+              <Input
                 aria-label="Date"
                 type="date"
                 value={transactionDate}
@@ -181,7 +182,7 @@ export function TransactionForm({
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
             <span>Description</span>
-            <input
+            <Input
               aria-label="Description"
               type="text"
               placeholder="e.g. Monthly groceries"

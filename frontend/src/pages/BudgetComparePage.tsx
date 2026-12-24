@@ -1,9 +1,19 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 import { FormEvent, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { compareScenarios, explainScenarios } from "../api/client";
-import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/app-card";
 import type {
   PackageInput,
   RiskLevel,
@@ -250,7 +260,7 @@ export function BudgetComparePage() {
               </p>
             </div>
             {packages.length < 3 && (
-              <Button type="button" variant="secondary" size="sm" onClick={addPackage}>
+              <Button type="button" variant="outline" size="sm" onClick={addPackage}>
                 + Add Package
               </Button>
             )}
@@ -258,26 +268,24 @@ export function BudgetComparePage() {
 
           <CardContent className="space-y-5">
             {validationError && (
-              <div
-                className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-                role="alert"
-              >
-                {validationError}
-              </div>
+              <Alert variant="destructive" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+                <AlertDescription>
+                  {validationError}
+                </AlertDescription>
+              </Alert>
             )}
             {compareError && (
-              <div
-                className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-                role="alert"
-              >
-                {compareError}
-              </div>
+              <Alert variant="destructive" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+                <AlertDescription>
+                  {compareError}
+                </AlertDescription>
+              </Alert>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                 <span>Monthly Income (PKR)</span>
-                <input
+                <Input
                   aria-label="Monthly Income (PKR)"
                   type="number"
                   min="0"
@@ -288,7 +296,7 @@ export function BudgetComparePage() {
               </label>
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                 <span>Monthly Expenses (PKR)</span>
-                <input
+                <Input
                   aria-label="Monthly Expenses (PKR)"
                   type="number"
                   min="0"
@@ -299,7 +307,7 @@ export function BudgetComparePage() {
               </label>
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                 <span>Monthly Budget (PKR, optional)</span>
-                <input
+                <Input
                   aria-label="Monthly Budget (PKR)"
                   type="number"
                   min="0"
@@ -310,7 +318,7 @@ export function BudgetComparePage() {
               </label>
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                 <span>Horizon (1–12 Months)</span>
-                <input
+                <Input
                   aria-label="Comparison Horizon (Months)"
                   type="number"
                   min="1"
@@ -335,7 +343,7 @@ export function BudgetComparePage() {
                     {packages.length > 2 && (
                       <Button
                         type="button"
-                        variant="danger"
+                        variant="destructive"
                         size="sm"
                         onClick={() => removePackage(idx)}
                       >
@@ -346,7 +354,7 @@ export function BudgetComparePage() {
 
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>Package Name</span>
-                    <input
+                    <Input
                       aria-label={`Package ${idx + 1} Name`}
                       type="text"
                       value={pkg.name}
@@ -358,7 +366,7 @@ export function BudgetComparePage() {
 
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>One-time Cost (PKR)</span>
-                    <input
+                    <Input
                       aria-label={`Package ${idx + 1} One-time Cost`}
                       type="number"
                       min="0"
@@ -372,7 +380,7 @@ export function BudgetComparePage() {
 
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>Monthly Cost (PKR)</span>
-                    <input
+                    <Input
                       aria-label={`Package ${idx + 1} Monthly Cost`}
                       type="number"
                       min="0"
@@ -386,7 +394,7 @@ export function BudgetComparePage() {
 
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>Expected Monthly Savings (PKR)</span>
-                    <input
+                    <Input
                       aria-label={`Package ${idx + 1} Expected Savings`}
                       type="number"
                       min="0"
@@ -404,7 +412,7 @@ export function BudgetComparePage() {
 
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>Benefits</span>
-                    <input
+                    <Input
                       aria-label={`Package ${idx + 1} Benefits`}
                       type="text"
                       value={pkg.benefits}
@@ -416,7 +424,7 @@ export function BudgetComparePage() {
 
                   <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>Assumptions</span>
-                    <input
+                    <Input
                       aria-label={`Package ${idx + 1} Assumptions`}
                       type="text"
                       value={pkg.assumptions}
@@ -461,130 +469,130 @@ export function BudgetComparePage() {
 
           <CardContent className="space-y-5">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    <th className="py-3 pr-4">Metric (PKR)</th>
+              <Table className="w-full border-collapse text-sm [&_td]:whitespace-normal [&_th]:whitespace-normal">
+                <TableHeader>
+                  <TableRow className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <TableHead className="py-3 pr-4">Metric (PKR)</TableHead>
                     {comparison.results.map((pkg) => (
-                      <th key={pkg.name} className="py-3 text-right">
+                      <TableHead key={pkg.name} className="py-3 text-right">
                         {pkg.name}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">One-time Cost</td>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-slate-100">
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">One-time Cost</TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.one_time_cost)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">Monthly Cost</td>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">Monthly Cost</TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.monthly_cost)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">
                       Assumed Monthly Savings
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.expected_monthly_savings)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr className="bg-slate-50/60 font-medium">
-                    <td className="py-2.5 pr-4 text-slate-800">
+                  </TableRow>
+                  <TableRow className="bg-slate-50/60 font-medium">
+                    <TableCell className="py-2.5 pr-4 text-slate-800">
                       Total Package Cost
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.total_package_cost)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">
                       Estimated Expense Reduction
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.estimated_expense_reduction)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">
                       Net Cost vs. Baseline
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.net_cost_vs_baseline)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">Month 1 Balance</td>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">Month 1 Balance</TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.projected_first_month_balance)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">
                       Recurring Balance
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.projected_recurring_balance)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">
                       Stress Test (Month 1 / Recurring)
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right tabular-nums">
+                      <TableCell key={pkg.name} className="py-2.5 text-right tabular-nums">
                         {formatPKR(pkg.stress_first_month_balance)} /{" "}
                         {formatPKR(pkg.stress_recurring_balance)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-slate-600">Budget Status</td>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">Budget Status</TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right">
+                      <TableCell key={pkg.name} className="py-2.5 text-right">
                         {pkg.first_month_over_budget ||
                         pkg.recurring_over_budget ? (
-                          <Badge variant="danger">Over Budget</Badge>
+                          <StatusBadge tone="danger">Over Budget</StatusBadge>
                         ) : (
-                          <Badge variant="success">Within Budget</Badge>
+                          <StatusBadge tone="success">Within Budget</StatusBadge>
                         )}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-800">
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 font-semibold text-slate-800">
                       Affordability Risk
-                    </td>
+                    </TableCell>
                     {comparison.results.map((pkg) => (
-                      <td key={pkg.name} className="py-2.5 text-right">
-                        <Badge variant={riskBadgeVariant(pkg.risk_level)}>
+                      <TableCell key={pkg.name} className="py-2.5 text-right">
+                        <StatusBadge tone={riskBadgeVariant(pkg.risk_level)}>
                           {pkg.risk_level}
-                        </Badge>
-                      </td>
+                        </StatusBadge>
+                      </TableCell>
                     ))}
-                  </tr>
-                </tbody>
-              </table>
+                  </TableRow>
+                </TableBody>
+              </Table>
             </div>
 
             {comparison.results.some((pkg) => pkg.budget_warning) && (
@@ -592,13 +600,11 @@ export function BudgetComparePage() {
                 {comparison.results
                   .filter((pkg) => pkg.budget_warning)
                   .map((pkg) => (
-                    <div
-                      key={pkg.name}
-                      className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900"
-                      role="note"
-                    >
-                      <strong>{pkg.name}:</strong> {pkg.budget_warning}
-                    </div>
+                    <Alert key={pkg.name} className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note">
+                      <AlertDescription className="block text-inherit">
+                        <strong>{pkg.name}:</strong> {pkg.budget_warning}
+                      </AlertDescription>
+                    </Alert>
                   ))}
               </div>
             )}
@@ -609,13 +615,12 @@ export function BudgetComparePage() {
                   AI Trade-off Explanation
                 </h3>
                 {!aiResult.ai_available || !aiResult.ai_explanation ? (
-                  <div
-                    className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-                    role="alert"
-                  >
-                    {aiResult.ai_error ||
-                      "AI analysis is currently unavailable."}
-                  </div>
+                  <Alert className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <AlertDescription className="block text-inherit">
+                      {aiResult.ai_error ||
+                        "AI analysis is currently unavailable."}
+                    </AlertDescription>
+                  </Alert>
                 ) : (
                   <div className="space-y-4">
                     <p className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-slate-800">

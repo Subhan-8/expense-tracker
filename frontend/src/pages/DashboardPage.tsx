@@ -1,10 +1,20 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { getMonthlySummary, upsertMonthlyBudget } from "../api/client";
 import { CategoryChart } from "../components/CategoryChart";
-import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/app-card";
 import type { MonthlySummary } from "../types/finance";
 import { formatPKR } from "../utils/format";
 
@@ -84,7 +94,7 @@ export function DashboardPage() {
           </div>
           <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
             <span>Select Month</span>
-            <input
+            <Input
               aria-label="Dashboard month"
               type="month"
               className="w-44"
@@ -100,12 +110,11 @@ export function DashboardPage() {
 
         <CardContent>
           {error && (
-            <div
-              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-              role="alert"
-            >
-              {error}
-            </div>
+            <Alert variant="destructive" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <AlertDescription>
+                {error}
+              </AlertDescription>
+            </Alert>
           )}
 
           {loading ? (
@@ -169,17 +178,17 @@ export function DashboardPage() {
                 </p>
               </div>
               {summary.budget_status.is_configured ? (
-                <Badge
-                  variant={
+                <StatusBadge
+                  tone={
                     summary.budget_status.is_exceeded ? "danger" : "success"
                   }
                 >
                   {summary.budget_status.is_exceeded
                     ? "Limit Exceeded"
                     : "Within Budget"}
-                </Badge>
+                </StatusBadge>
               ) : (
-                <Badge variant="neutral">Not Configured</Badge>
+                <StatusBadge tone="neutral">Not Configured</StatusBadge>
               )}
             </CardHeader>
 
@@ -251,25 +260,23 @@ export function DashboardPage() {
                 noValidate
               >
                 {budgetError && (
-                  <div
-                    className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-                    role="alert"
-                  >
-                    {budgetError}
-                  </div>
+                  <Alert variant="destructive" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+                    <AlertDescription>
+                      {budgetError}
+                    </AlertDescription>
+                  </Alert>
                 )}
                 {budgetSuccess && (
-                  <div
-                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
-                    role="status"
-                  >
-                    {budgetSuccess}
-                  </div>
+                  <Alert className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800" role="status">
+                    <AlertDescription className="block text-inherit">
+                      {budgetSuccess}
+                    </AlertDescription>
+                  </Alert>
                 )}
                 <div className="flex flex-wrap items-end gap-3">
                   <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-slate-700">
                     <span>Monthly Expense Limit (PKR)</span>
-                    <input
+                    <Input
                       aria-label="Monthly Expense Limit (PKR)"
                       type="number"
                       min="0"
@@ -301,26 +308,26 @@ export function DashboardPage() {
               <CategoryChart data={summary.spending_by_category} />
               {summary.spending_by_category.length > 0 && (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <th className="py-2.5 pr-4">Category</th>
-                        <th className="py-2.5 text-right">Total Spent</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
+                  <Table className="w-full border-collapse text-sm">
+                    <TableHeader>
+                      <TableRow className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <TableHead className="py-2.5 pr-4">Category</TableHead>
+                        <TableHead className="py-2.5 text-right">Total Spent</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-slate-100">
                       {summary.spending_by_category.map((item) => (
-                        <tr key={item.category} className="hover:bg-slate-50/60">
-                          <td className="py-2.5 pr-4 font-medium text-slate-800">
+                        <TableRow key={item.category} className="hover:bg-slate-50/60">
+                          <TableCell className="py-2.5 pr-4 font-medium text-slate-800">
                             {item.category}
-                          </td>
-                          <td className="py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                          </TableCell>
+                          <TableCell className="py-2.5 text-right font-semibold tabular-nums text-slate-900">
                             {formatPKR(item.total)}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </CardContent>
