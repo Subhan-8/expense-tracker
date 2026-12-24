@@ -567,6 +567,22 @@ export function BudgetComparePage() {
                     ))}
                   </TableRow>
                   <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">Benefits (your input)</TableCell>
+                    {comparison.results.map((pkg) => (
+                      <TableCell key={pkg.name} className="py-2.5 text-right">
+                        {pkg.benefits || "Not provided"}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="py-2.5 pr-4 text-slate-600">Assumptions (your input)</TableCell>
+                    {comparison.results.map((pkg) => (
+                      <TableCell key={pkg.name} className="py-2.5 text-right">
+                        {pkg.assumptions || "Not provided"}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  <TableRow>
                     <TableCell className="py-2.5 pr-4 text-slate-600">Budget Status</TableCell>
                     {comparison.results.map((pkg) => (
                       <TableCell key={pkg.name} className="py-2.5 text-right">

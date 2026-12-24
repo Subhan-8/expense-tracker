@@ -107,3 +107,11 @@ npm run build
 - `feat/dashboard-budget`: Monthly summary, budget limits, and Dashboard UI
 - `feat/scenario-ai`: Deterministic scenario & risk engine, comparison UI, and Gemini explanation
 - `feat/watermelon-ui-docker`: Watermelon UI redesign and production Docker Compose setup
+
+## Known Limitations
+- Single demo profile; the application has no login or per-user data.
+- The Dashboard, Transactions filter and new-transaction date default to December 2026 (the seeded month).
+- Package benefits and assumptions are user input; downsides come from the AI explanation only.
+- Risk labels and the 10% buffer are assignment heuristics, not financial probabilities.
+- AI explanation uses Google Gemini (the brief names OpenAI or Claude).
+- No automated database backups.
