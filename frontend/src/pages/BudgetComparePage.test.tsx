@@ -93,6 +93,7 @@ describe("BudgetComparePage", () => {
 
     expect(await screen.findByText("LOW")).toBeInTheDocument();
     expect(screen.getByText("HIGH")).toBeInTheDocument();
+    expect(screen.getByText("Additional service coverage")).toBeInTheDocument();
     expect(screen.getByText(/PKR 53,000\.00/)).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent("exceeds the PKR 90,000.00");
     expect(api.explainScenarios).not.toHaveBeenCalled();
