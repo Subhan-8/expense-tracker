@@ -6,30 +6,67 @@ Personal finance web application (single demo profile, **PKR**) with monthly bud
 
 ## Tech Stack
 
-- **Frontend:** React + TypeScript (Vite), Recharts, Vitest + React Testing Library
+- **Frontend:** React 18 + TypeScript (Vite), Tailwind CSS v4, Watermelon UI components (shadcn registry), Recharts, Lucide Icons, Vitest + React Testing Library
 - **Backend:** Python 3.11 + FastAPI + Pydantic V2 + SQLAlchemy 2 + Alembic
-- **Database:** PostgreSQL 16 (via Docker Compose)
-- **AI:** Google Gemini (`google-genai`, async with timeout & graceful fallback)
-- **Quality & CI:** Pytest, GitHub Actions (running against PostgreSQL)
+- **Database:** PostgreSQL 16
+- **AI:** Google Gemini (`google-genai`, async with 15s timeout & graceful fallback)
+- **Production Stack:** Docker Compose (`postgres:16-alpine`, FastAPI, Nginx multi-stage SPA + `/api` reverse proxy)
+- **Quality & CI:** Pytest, Vitest, GitHub Actions (running against PostgreSQL 16)
 
-## Windows PowerShell Setup & Run Instructions
+## Required Environment Variables
 
-### 1. Environment Configuration
+Copy `.env.example` to `.env` before running locally or with Docker:
+
 ```powershell
 Copy-Item .env.example .env
 ```
-Edit `.env` and set `GEMINI_API_KEY` if you want live AI explanations (leaving it blank tests graceful fallback).
 
-### 2. Start Local PostgreSQL
+| Variable | Purpose | Example |
+| :--- | :--- | :--- |
+| `POSTGRES_USER` | PostgreSQL username | `postgres` |
+| `POSTGRES_PASSWORD` | PostgreSQL password | `postgres` |
+| `POSTGRES_DB` | PostgreSQL database name | `expense_manager` |
+| `DATABASE_URL` | SQLAlchemy connection URL (local dev; overridden inside `docker-compose.prod.yml` to `postgres:5432`) | `postgresql+psycopg://postgres:postgres@localhost:5433/expense_manager` |
+| `CORS_ORIGINS` | Comma-separated allowed frontend origins | `http://localhost,http://localhost:5173` |
+| `GEMINI_API_KEY` | Google Gemini API key (leave empty to test graceful fallback) | `""` |
+| `GEMINI_MODEL` | Gemini model ID | `gemini-3.5-flash-lite` |
+| `VITE_API_BASE_URL` | Frontend API base URL for local dev (production Docker build uses `/api`) | `http://localhost:8000` |
+
+## Production Docker Setup (Recommended)
+
+Runs PostgreSQL 16 (private), FastAPI (private, port 8000), and Nginx (exposed on port 80, proxying `/api` to FastAPI):
+
+```powershell
+# 1. Create .env from .env.example (and optionally set GEMINI_API_KEY)
+Copy-Item .env.example .env
+
+# 2. Build and start the production stack
+docker compose -f docker-compose.prod.yml up -d --build
+
+# 3. Check container health
+docker compose -f docker-compose.prod.yml ps
+
+# 4. (Optional) Seed demo data idempotently
+docker exec expense_manager_prod_backend python -m app.seed
+```
+
+Open `http://localhost` in your browser. Alembic migrations run automatically on backend startup before Uvicorn accepts requests, and PostgreSQL data persists in the named `postgres_data` volume across restarts.
+
+To stop without deleting data:
+```powershell
+docker compose -f docker-compose.prod.yml down
+```
+
+## Local Development Setup (Windows PowerShell)
+
+### 1. Start Local PostgreSQL
+(`docker-compose.yml` maps host port `5433` to container `5432` to avoid conflicts with local Windows PostgreSQL installations.)
 ```powershell
 docker compose up -d
-```
-Verify PostgreSQL is healthy:
-```powershell
 docker compose ps
 ```
 
-### 3. Backend Setup, Migrations & Seed
+### 2. Backend Setup, Migrations & Seed
 ```powershell
 cd backend
 python -m venv .venv
@@ -37,30 +74,30 @@ python -m venv .venv
 pip install -r requirements.txt
 alembic upgrade head
 python -m app.seed
-```
-
-Start the FastAPI server:
-```powershell
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 4. Frontend Setup & Run
+### 3. Frontend Setup & Run
 Open a second PowerShell terminal in the project root:
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-The frontend will be available at `http://localhost:5173` and the API at `http://localhost:8000` (Swagger docs at `http://localhost:8000/docs`).
+Local dev frontend: `http://localhost:5173` · API & Swagger docs: `http://localhost:8000/docs`.
 
-### 5. Running Tests
+## Running Tests
+
 Backend tests (in `backend/` with `.venv` activated):
 ```powershell
 pytest -v
 ```
-Frontend tests (in `frontend/`):
+
+Frontend tests, type-check, and production build (in `frontend/`):
 ```powershell
-npm test -- --run
+npx vitest run
+npx tsc --noEmit
+npm run build
 ```
 
 ## Git Workflow
@@ -69,3 +106,4 @@ npm test -- --run
 - `feat/transactions`: Transaction CRUD, filtering, Alembic setup, and repeatable seed
 - `feat/dashboard-budget`: Monthly summary, budget limits, and Dashboard UI
 - `feat/scenario-ai`: Deterministic scenario & risk engine, comparison UI, and Gemini explanation
+- `feat/watermelon-ui-docker`: Watermelon UI redesign and production Docker Compose setup
