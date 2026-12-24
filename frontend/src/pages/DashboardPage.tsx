@@ -1,6 +1,10 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { getMonthlySummary, upsertMonthlyBudget } from "../api/client";
 import { CategoryChart } from "../components/CategoryChart";
+import { Badge } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import type { MonthlySummary } from "../types/finance";
 import { formatPKR } from "../utils/format";
 
@@ -64,16 +68,26 @@ export function DashboardPage() {
     }
   }
 
+  const usagePct = summary?.budget_status.usage_percent
+    ? Math.min(100, Math.max(0, Number(summary.budget_status.usage_percent)))
+    : 0;
+
   return (
-    <div className="page-stack">
-      <section className="card">
-        <div className="card-header">
-          <h2>Monthly Overview</h2>
-          <label className="filter-field">
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Monthly Overview</CardTitle>
+            <p className="text-xs text-slate-500">
+              Income, spending, and net cashflow for the selected month
+            </p>
+          </div>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
             <span>Select Month</span>
             <input
               aria-label="Dashboard month"
               type="month"
+              className="w-44"
               value={month}
               onChange={(e) => {
                 setBudgetSuccess(null);
@@ -82,170 +96,235 @@ export function DashboardPage() {
               }}
             />
           </label>
-        </div>
+        </CardHeader>
 
-        {error && (
-          <div className="alert alert-error" role="alert">
-            {error}
-          </div>
-        )}
+        <CardContent>
+          {error && (
+            <div
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
 
-        {loading ? (
-          <p className="muted">Loading dashboard...</p>
-        ) : summary ? (
-          <div className="kpi-grid">
-            <div className="kpi-card">
-              <span className="kpi-label">Monthly Income</span>
-              <strong className="kpi-value kpi-income">
-                {formatPKR(summary.monthly_income)}
-              </strong>
+          {loading ? (
+            <p className="text-sm text-slate-500">Loading dashboard...</p>
+          ) : summary ? (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Monthly Income
+                  </span>
+                  <TrendingUp className="h-4 w-4 text-emerald-600" />
+                </div>
+                <strong className="mt-2 block text-xl font-bold tabular-nums text-emerald-700">
+                  {formatPKR(summary.monthly_income)}
+                </strong>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Monthly Expenses
+                  </span>
+                  <TrendingDown className="h-4 w-4 text-rose-600" />
+                </div>
+                <strong className="mt-2 block text-xl font-bold tabular-nums text-rose-700">
+                  {formatPKR(summary.monthly_expenses)}
+                </strong>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Net Balance
+                  </span>
+                  <Wallet className="h-4 w-4 text-slate-600" />
+                </div>
+                <strong
+                  className={`mt-2 block text-xl font-bold tabular-nums ${
+                    Number(summary.net_balance) < 0
+                      ? "text-rose-700"
+                      : "text-slate-900"
+                  }`}
+                >
+                  {formatPKR(summary.net_balance)}
+                </strong>
+              </div>
             </div>
-            <div className="kpi-card">
-              <span className="kpi-label">Monthly Expenses</span>
-              <strong className="kpi-value kpi-expense">
-                {formatPKR(summary.monthly_expenses)}
-              </strong>
-            </div>
-            <div className="kpi-card">
-              <span className="kpi-label">Net Balance</span>
-              <strong
-                className={`kpi-value ${
-                  Number(summary.net_balance) < 0 ? "kpi-expense" : ""
-                }`}
-              >
-                {formatPKR(summary.net_balance)}
-              </strong>
-            </div>
-          </div>
-        ) : null}
-      </section>
+          ) : null}
+        </CardContent>
+      </Card>
 
       {summary && !loading && (
         <>
-          <section className="card">
-            <div className="card-header">
-              <h2>Monthly Budget</h2>
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>Monthly Budget</CardTitle>
+                <p className="text-xs text-slate-500">
+                  Track spending against your configured PKR monthly limit
+                </p>
+              </div>
               {summary.budget_status.is_configured ? (
-                <span
-                  className={`badge ${
-                    summary.budget_status.is_exceeded
-                      ? "badge-expense"
-                      : "badge-income"
-                  }`}
+                <Badge
+                  variant={
+                    summary.budget_status.is_exceeded ? "danger" : "success"
+                  }
                 >
                   {summary.budget_status.is_exceeded
                     ? "Limit Exceeded"
                     : "Within Budget"}
-                </span>
+                </Badge>
               ) : (
-                <span className="badge badge-neutral">Not Configured</span>
+                <Badge variant="neutral">Not Configured</Badge>
               )}
-            </div>
+            </CardHeader>
 
-            {summary.budget_status.is_configured ? (
-              <div className="kpi-grid budget-metrics">
-                <div className="kpi-card">
-                  <span className="kpi-label">Budget Limit</span>
-                  <strong className="kpi-value">
-                    {formatPKR(summary.budget_status.expense_limit ?? "0")}
-                  </strong>
-                </div>
-                <div className="kpi-card">
-                  <span className="kpi-label">Amount Spent</span>
-                  <strong className="kpi-value">
-                    {formatPKR(summary.budget_status.amount_spent)}
-                  </strong>
-                </div>
-                <div className="kpi-card">
-                  <span className="kpi-label">Remaining Budget</span>
-                  <strong
-                    className={`kpi-value ${
-                      summary.budget_status.is_exceeded ? "kpi-expense" : ""
-                    }`}
+            <CardContent className="space-y-5">
+              {summary.budget_status.is_configured ? (
+                <>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+                      <span className="text-xs font-medium text-slate-500">
+                        Budget Limit
+                      </span>
+                      <strong className="mt-1 block text-base font-bold tabular-nums text-slate-900">
+                        {formatPKR(summary.budget_status.expense_limit ?? "0")}
+                      </strong>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+                      <span className="text-xs font-medium text-slate-500">
+                        Amount Spent
+                      </span>
+                      <strong className="mt-1 block text-base font-bold tabular-nums text-slate-900">
+                        {formatPKR(summary.budget_status.amount_spent)}
+                      </strong>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+                      <span className="text-xs font-medium text-slate-500">
+                        Remaining Budget
+                      </span>
+                      <strong
+                        className={`mt-1 block text-base font-bold tabular-nums ${
+                          summary.budget_status.is_exceeded
+                            ? "text-rose-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        {formatPKR(summary.budget_status.remaining_budget ?? "0")}
+                      </strong>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+                      <span className="text-xs font-medium text-slate-500">
+                        Usage
+                      </span>
+                      <strong className="mt-1 block text-base font-bold tabular-nums text-slate-900">
+                        {summary.budget_status.usage_percent ?? "0.00"}%
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        summary.budget_status.is_exceeded
+                          ? "bg-rose-600"
+                          : "bg-emerald-600"
+                      }`}
+                      style={{ width: `${usagePct}%` }}
+                    />
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  No spending limit configured for {month}. Set one below to
+                  track budget status.
+                </p>
+              )}
+
+              <form
+                className="space-y-3 border-t border-slate-100 pt-4"
+                onSubmit={handleBudgetSubmit}
+                noValidate
+              >
+                {budgetError && (
+                  <div
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
+                    role="alert"
                   >
-                    {formatPKR(summary.budget_status.remaining_budget ?? "0")}
-                  </strong>
+                    {budgetError}
+                  </div>
+                )}
+                {budgetSuccess && (
+                  <div
+                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+                    role="status"
+                  >
+                    {budgetSuccess}
+                  </div>
+                )}
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-slate-700">
+                    <span>Monthly Expense Limit (PKR)</span>
+                    <input
+                      aria-label="Monthly Expense Limit (PKR)"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="e.g. 90000.00"
+                      value={budgetInput}
+                      onChange={(e) => setBudgetInput(e.target.value)}
+                      disabled={budgetSaving}
+                    />
+                  </label>
+                  <Button type="submit" disabled={budgetSaving}>
+                    {budgetSaving ? "Saving..." : "Save Budget"}
+                  </Button>
                 </div>
-                <div className="kpi-card">
-                  <span className="kpi-label">Usage</span>
-                  <strong className="kpi-value">
-                    {summary.budget_status.usage_percent ?? "0.00"}%
-                  </strong>
-                </div>
-              </div>
-            ) : (
-              <p className="muted">
-                No spending limit configured for {month}. Set one below to track
-                budget status.
-              </p>
-            )}
+              </form>
+            </CardContent>
+          </Card>
 
-            <form
-              className="budget-form"
-              onSubmit={handleBudgetSubmit}
-              noValidate
-            >
-              {budgetError && (
-                <div className="alert alert-error" role="alert">
-                  {budgetError}
-                </div>
-              )}
-              {budgetSuccess && (
-                <div className="alert alert-success" role="status">
-                  {budgetSuccess}
-                </div>
-              )}
-              <div className="budget-form-row">
-                <label className="field">
-                  <span>Monthly Expense Limit (PKR)</span>
-                  <input
-                    aria-label="Monthly Expense Limit (PKR)"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="e.g. 90000.00"
-                    value={budgetInput}
-                    onChange={(e) => setBudgetInput(e.target.value)}
-                    disabled={budgetSaving}
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={budgetSaving}
-                >
-                  {budgetSaving ? "Saving..." : "Save Budget"}
-                </button>
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>Spending by Category</CardTitle>
+                <p className="text-xs text-slate-500">
+                  Expense distribution across categories for {month}
+                </p>
               </div>
-            </form>
-          </section>
-
-          <section className="card">
-            <div className="card-header">
-              <h2>Spending by Category</h2>
-            </div>
-            <CategoryChart data={summary.spending_by_category} />
-            {summary.spending_by_category.length > 0 && (
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Category</th>
-                      <th className="num">Total Spent</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {summary.spending_by_category.map((item) => (
-                      <tr key={item.category}>
-                        <td>{item.category}</td>
-                        <td className="num">{formatPKR(item.total)}</td>
+            </CardHeader>
+            <CardContent>
+              <CategoryChart data={summary.spending_by_category} />
+              {summary.spending_by_category.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <th className="py-2.5 pr-4">Category</th>
+                        <th className="py-2.5 text-right">Total Spent</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {summary.spending_by_category.map((item) => (
+                        <tr key={item.category} className="hover:bg-slate-50/60">
+                          <td className="py-2.5 pr-4 font-medium text-slate-800">
+                            {item.category}
+                          </td>
+                          <td className="py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                            {formatPKR(item.total)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </>
       )}
     </div>

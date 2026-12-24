@@ -1,4 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
+import { Button } from "./ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import type {
   Transaction,
   TransactionCreateInput,
@@ -92,104 +94,114 @@ export function TransactionForm({
   }
 
   return (
-    <form className="card form-grid" onSubmit={handleSubmit} noValidate>
-      <div className="card-header">
-        <h2>{editingTransaction ? "Edit Transaction" : "Add Transaction"}</h2>
-        {editingTransaction && (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={onCancelEdit}
-            disabled={submitting}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
+    <Card>
+      <form onSubmit={handleSubmit} noValidate>
+        <CardHeader>
+          <CardTitle>
+            {editingTransaction ? "Edit Transaction" : "Add Transaction"}
+          </CardTitle>
+          {editingTransaction && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onCancelEdit}
+              disabled={submitting}
+            >
+              Cancel
+            </Button>
+          )}
+        </CardHeader>
 
-      {validationError && (
-        <div className="alert alert-error" role="alert">
-          {validationError}
-        </div>
-      )}
+        <CardContent className="space-y-4">
+          {validationError && (
+            <div
+              className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
+              role="alert"
+            >
+              {validationError}
+            </div>
+          )}
 
-      <div className="fields-row">
-        <label className="field">
-          <span>Type</span>
-          <select
-            aria-label="Type"
-            value={type}
-            onChange={(e) => setType(e.target.value as TransactionType)}
-            disabled={submitting}
-          >
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
-          </select>
-        </label>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+              <span>Type</span>
+              <select
+                aria-label="Type"
+                value={type}
+                onChange={(e) => setType(e.target.value as TransactionType)}
+                disabled={submitting}
+              >
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </label>
 
-        <label className="field">
-          <span>Amount (PKR)</span>
-          <input
-            aria-label="Amount (PKR)"
-            type="number"
-            step="0.01"
-            min="0.01"
-            placeholder="e.g. 5000.00"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            disabled={submitting}
-          />
-        </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+              <span>Amount (PKR)</span>
+              <input
+                aria-label="Amount (PKR)"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="e.g. 5000.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                disabled={submitting}
+              />
+            </label>
 
-        <label className="field">
-          <span>Category</span>
-          <input
-            aria-label="Category"
-            list="transaction-categories"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            disabled={submitting}
-          />
-          <datalist id="transaction-categories">
-            {DEFAULT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat} />
-            ))}
-          </datalist>
-        </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+              <span>Category</span>
+              <input
+                aria-label="Category"
+                list="transaction-categories"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                disabled={submitting}
+              />
+              <datalist id="transaction-categories">
+                {DEFAULT_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
+            </label>
 
-        <label className="field">
-          <span>Date</span>
-          <input
-            aria-label="Date"
-            type="date"
-            value={transactionDate}
-            onChange={(e) => setTransactionDate(e.target.value)}
-            disabled={submitting}
-          />
-        </label>
-      </div>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+              <span>Date</span>
+              <input
+                aria-label="Date"
+                type="date"
+                value={transactionDate}
+                onChange={(e) => setTransactionDate(e.target.value)}
+                disabled={submitting}
+              />
+            </label>
+          </div>
 
-      <label className="field">
-        <span>Description</span>
-        <input
-          aria-label="Description"
-          type="text"
-          placeholder="e.g. Monthly groceries"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          disabled={submitting}
-        />
-      </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+            <span>Description</span>
+            <input
+              aria-label="Description"
+              type="text"
+              placeholder="e.g. Monthly groceries"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              disabled={submitting}
+            />
+          </label>
 
-      <div className="form-actions">
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting
-            ? "Saving..."
-            : editingTransaction
-              ? "Update Transaction"
-              : "Add Transaction"}
-        </button>
-      </div>
-    </form>
+          <div className="flex justify-end">
+            <Button type="submit" disabled={submitting}>
+              {submitting
+                ? "Saving..."
+                : editingTransaction
+                  ? "Update Transaction"
+                  : "Add Transaction"}
+            </Button>
+          </div>
+        </CardContent>
+      </form>
+    </Card>
   );
 }
